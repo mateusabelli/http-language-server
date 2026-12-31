@@ -25,7 +25,11 @@ server = LanguageServer("http-language-server", "v0.1")
 
 @server.feature(TEXT_DOCUMENT_DID_CHANGE)
 async def did_change(ls: LanguageServer, params: DidChangeTextDocumentParams):
-    text_document = ls.workspace.get_document(params.text_document.uri)
+    publish_diagnostics(ls, params.text_document.uri)
+
+
+def publish_diagnostics(ls: LanguageServer, uri: str):
+    text_document = ls.workspace.get_document(uri)
     text = text_document.source
     pattern = r"\b(?!GET|POST)[A-Z]{3,7}\b"
     diagnostics = []
@@ -61,8 +65,9 @@ async def did_change(ls: LanguageServer, params: DidChangeTextDocumentParams):
 
 
 @server.feature(TEXT_DOCUMENT_DID_OPEN)
-async def did_open(ls, params: DidOpenTextDocumentParams):
+async def did_open(ls: LanguageServer, params: DidOpenTextDocumentParams):
     ls.show_message("Text Document Did Open")
+    publish_diagnostics(ls, params.text_document.uri)
 
 
 @server.feature(TEXT_DOCUMENT_COMPLETION)
